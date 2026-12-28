@@ -1,0 +1,314 @@
+const tools = [
+  [
+    "Payments",
+    "payment-net",
+    "payments",
+    "Reconcile direct payments by account and asset.",
+  ],
+  [
+    "Issuer controls",
+    "issuer-controls",
+    "assets",
+    "Inspect authorization flags and trustline counts.",
+  ],
+  [
+    "Market activity",
+    "venue-volume",
+    "trades",
+    "Compare trading venues by ordered asset pair.",
+  ],
+];
+const $ = (id) => document.getElementById(id),
+  org = document.querySelector("header strong").textContent;
+let index,
+  serial = 0,
+  current,
+  dataRows = [],
+  filename;
+function element(tag, text) {
+  const x = document.createElement(tag);
+  x.textContent = text;
+  return x;
+}
+function need(condition) {
+  if (!condition)
+    throw Error(
+      "Unexpected data. Open a matching Horizon response for this tab.",
+    );
+}
+const num = (x) => Number(x).toLocaleString("en-US");
+function field(x) {
+  need(typeof x === "string" && x.length);
+  return x;
+}
+function whole(x) {
+  need(/^\d+$/.test(x) && Number.isSafeInteger(+x));
+  return Number(x);
+}
+function group(labels) {
+  const counts = new Map();
+  for (const k of labels) counts.set(k, (counts.get(k) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 15);
+}
+function table() {
+  const q = $("search").value.trim().toLowerCase();
+  const body = document.querySelector("tbody");
+  if (!body) return;
+  const rows = dataRows.filter((row) =>
+    row.join(" ").toLowerCase().includes(q),
+  );
+  body.replaceChildren();
+  for (const row of rows) {
+    const tr = element("tr", "");
+    for (const v of row) {
+      const s = String(v),
+        cell = element(
+          "td",
+          s.length > 42 ? s.slice(0, 16) + "…" + s.slice(-8) : s,
+        );
+      cell.title = s;
+      if (s.length > 42) {
+        cell.tabIndex = 0;
+        cell.onclick = () => (cell.textContent = s);
+        cell.onfocus = cell.onclick;
+      }
+      tr.append(cell);
+    }
+    body.append(tr);
+  }
+  $("count").textContent =
+    rows.length +
+    " of " +
+    dataRows.length +
+    " rows · Filter applies to the table only";
+}
+function show(raw, label) {
+  const rows = raw?._embedded?.records;
+  if (tools[index][2] !== "fee_stats")
+    need(Array.isArray(rows) && rows.length <= 2000);
+  const [cards, title, points, heads, items] = report(raw, rows);
+  $("cards").replaceChildren(
+    ...cards.map(([k, v]) => {
+      const div = element("div", k);
+      div.append(element("strong", v));
+      return div;
+    }),
+  );
+  $("chartTitle").textContent = title;
+  const max = Math.max(1, ...points.map((p) => p[1]));
+  $("axis").textContent = points.length
+    ? "MAX " + num(Math.max(...points.map((p) => p[1])))
+    : "NO DATA";
+  $("chart").replaceChildren();
+  const labels = $("labels");
+  labels.replaceChildren();
+  for (const idx of new Set([
+    0,
+    Math.floor(points.length / 2),
+    points.length - 1,
+  ])) {
+    if (points[idx]) labels.append(element("span", points[idx][0]));
+  }
+  for (const [k, v] of points) {
+    const b = element("button", "");
+    b.style.height = (v ? Math.max(1, (100 * v) / max) : 0) + "%";
+    b.title = k + " · " + num(v);
+    b.setAttribute("aria-label", b.title);
+    b.onclick =
+      b.onfocus =
+      b.onmouseenter =
+        () => ($("axis").textContent = b.title);
+    $("chart").append(b);
+  }
+  $("tableTitle").textContent = tools[index][0];
+  const tr = element("tr", "");
+  tr.append(...heads.map((h) => element("th", h)));
+  const head = element("thead", "");
+  head.append(tr);
+  document.querySelector("table").replaceChildren(head, element("tbody", ""));
+  dataRows = items;
+  table();
+  current = raw;
+  $("save").disabled = false;
+  $("status").textContent =
+    label + (rows ? " · " + rows.length + " records" : "");
+}
+function clear() {
+  current = null;
+  dataRows = [];
+  $("save").disabled = true;
+  $("search").value = "";
+  for (const id of ["cards", "chart", "chartTitle", "axis", "count", "labels"])
+    $(id).replaceChildren();
+  document.querySelector("table").replaceChildren();
+  $("tableTitle").textContent = tools[index][0];
+}
+async function load(file) {
+  const id = ++serial;
+  clear();
+  const network = $("net").value;
+  const [name, repo, path] = tools[index];
+  $("status").textContent = file
+    ? "Reading snapshot…"
+    : "Loading " + network + "…";
+  try {
+    if (file && file.size > 32 * 1024 * 1024)
+      throw Error("Snapshot exceeds 32 MiB.");
+    const url =
+      "https://horizon" +
+      (network === "Testnet" ? "-testnet" : "") +
+      ".stellar.org/" +
+      path +
+      (path === "fee_stats"
+        ? ""
+        : "?order=desc&limit=100" +
+          (path === "transactions" ? "&include_failed=true" : ""));
+    const res =
+      file ||
+      (await fetch(url, {
+        signal: AbortSignal.timeout(30000),
+        cache: "no-store",
+      }));
+    if (!file && !res.ok) throw Error("Horizon HTTP " + res.status);
+    const raw = JSON.parse(await res.text());
+    if (id !== serial) return;
+    filename =
+      repo + "-" + (file ? "local" : network.toLowerCase()) + ".snapshot.json";
+    document.querySelector("pre").textContent =
+      "stellar-" + repo + " < " + filename;
+    show(
+      raw,
+      file
+        ? "Local snapshot · network unknown"
+        : network +
+            " · fetched " +
+            new Date().toISOString().slice(11, 19) +
+            " UTC",
+    );
+  } catch (e) {
+    if (id === serial) {
+      clear();
+      $("status").textContent = file
+        ? "Cannot read this snapshot. Check the tab, format and size (32 MiB, 2,000 rows max)."
+        : "Horizon data unavailable. Refresh or open a snapshot.";
+    }
+  }
+}
+function select(i) {
+  index = i;
+  document
+    .querySelectorAll("nav button")
+    .forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  const [, repo, , detail] = tools[i];
+  $("tool").textContent = repo;
+  $("detail").textContent =
+    detail +
+    " Download the JSON and run the installed command for the full report.";
+  $("source").href = "https://github.com/" + org + "/" + repo;
+  $("release").href = $("source").href + "/releases/tag/v0.1.0";
+  load();
+}
+tools.forEach(([name], i) => {
+  const b = element("button", name);
+  b.onclick = () => select(i);
+  document.querySelector("nav").append(b);
+});
+$("refresh").onclick = $("net").onchange = () => load();
+$("search").oninput = table;
+$("open").onclick = () => $("file").click();
+$("file").onchange = (e) => {
+  if (e.target.files.length) load(e.target.files[0]);
+  e.target.value = "";
+};
+$("save").onclick = () => {
+  const a = element("a", "");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(current)], { type: "application/json" }),
+  );
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+function asset(x, p = "") {
+  return field(x[p + "asset_type"]) === "native"
+    ? "XLM"
+    : field(x[p + "asset_code"]) + ":" + field(x[p + "asset_issuer"]);
+}
+function report(raw, r) {
+  if (index === 0) {
+    const list = [];
+    const accounts = new Set();
+    for (const x of r) {
+      if (field(x.type) !== "payment" || x.transaction_successful !== true)
+        continue;
+      list.push([asset(x), field(x.amount), field(x.from), field(x.to)]);
+      accounts.add(x.from);
+      accounts.add(x.to);
+    }
+    return [
+      [
+        ["Direct payments", list.length],
+        ["Accounts", accounts.size],
+        ["Other / failed", r.length - list.length],
+      ],
+      "Operation counts by type",
+      group(r.map((x) => x.type)),
+      ["Asset", "Amount", "From", "To"],
+      list,
+    ];
+  }
+  if (index === 1) {
+    const list = r
+      .map((x) => [
+        asset(x),
+        whole(x.accounts.authorized),
+        ...[
+          "auth_required",
+          "auth_revocable",
+          "auth_clawback_enabled",
+          "auth_immutable",
+        ].map((k) =>
+          typeof x.flags[k] === "boolean"
+            ? x.flags[k]
+              ? "Yes"
+              : "No"
+            : "Unknown",
+        ),
+      ])
+      .sort((a, b) => b[1] - a[1]);
+    return [
+      [
+        ["Assets", list.length],
+        ["Approval required", list.filter((x) => x[2] === "Yes").length],
+        ["Clawback enabled", list.filter((x) => x[4] === "Yes").length],
+      ],
+      "Top assets · authorized trustlines",
+      list.slice(0, 15).map((x) => [x[0].slice(0, 12), x[1]]),
+      ["Asset", "Authorized", "Required", "Revocable", "Clawback", "Immutable"],
+      list,
+    ];
+  }
+  const list = r.map((x) => [
+    asset(x, "base_"),
+    asset(x, "counter_"),
+    field(x.trade_type),
+    field(x.base_amount),
+    field(x.counter_amount),
+  ]);
+  const pairs = list.map((x) => x[0] + "/" + x[1]);
+  const short = (s) =>
+    s.split(":")[0] + (s.includes(":") ? "·" + s.slice(-4) : "");
+  return [
+    [
+      ["Trade fills", list.length],
+      ["Ordered pairs", new Set(pairs).size],
+      ["Pool fills", list.filter((x) => x[2] === "liquidity_pool").length],
+    ],
+    "Top pairs · number of fills",
+    group(pairs).map(([k, v]) => [k.split("/").map(short).join("/"), v]),
+    ["Base", "Counter", "Venue", "Base amount", "Counter amount"],
+    list,
+  ];
+}
+
+select(0);

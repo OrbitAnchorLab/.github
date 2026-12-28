@@ -1,0 +1,321 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  --line: color-mix(in srgb, var(--fg) 15%, transparent);
+}
+.lumen {
+  --bg: #0b1716;
+  --panel: #122321;
+  --fg: #f2f6ef;
+  --muted: #a2bab3;
+  --accent: #bcf767;
+  --ink: #102d24;
+  --alt: #60dac8;
+  color-scheme: dark;
+}
+.orbit {
+  --bg: #f6f5fc;
+  --panel: white;
+  --fg: #201b41;
+  --muted: #635e7d;
+  --accent: #593ad0;
+  --ink: white;
+  --alt: #e78244;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+header div,
+main {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header div,
+.intro,
+.controls,
+.status,
+.bar,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header div {
+  height: 76px;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+header a {
+  margin-left: auto;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+header a {
+  text-decoration: none;
+  color: var(--fg);
+}
+.intro,
+.bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.intro {
+  padding: 46px 0 30px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(34px, 5vw, 58px);
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  margin-top: 6px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+small,
+#count,
+.status,
+footer {
+  font-size: 13px;
+  color: var(--muted);
+}
+small {
+  font: 600 12px monospace;
+  letter-spacing: 1.5px;
+}
+.intro small,
+.guide small {
+  color: var(--accent);
+}
+button,
+select,
+input {
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--panel);
+  color: inherit;
+  font: 600 14px system-ui;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#refresh {
+  background: var(--accent);
+  color: var(--ink);
+}
+nav {
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 13px 0;
+  color: var(--muted);
+}
+nav button[aria-pressed="true"] {
+  color: var(--fg);
+  box-shadow: 0 2px var(--accent);
+}
+.status {
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.status span {
+  margin-right: auto;
+}
+.status button {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+#cards,
+.guide {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.panel,
+#cards div,
+.guide {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  min-width: 0;
+}
+#cards div {
+  color: var(--muted);
+}
+#cards strong {
+  display: block;
+  font-size: clamp(22px, 3vw, 36px);
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.panel,
+.guide {
+  margin-top: 18px;
+}
+.bar {
+  margin-bottom: 18px;
+}
+#chart {
+  height: 180px;
+  display: flex;
+  gap: clamp(1px, 0.35vw, 6px);
+  align-items: flex-end;
+  background: repeating-linear-gradient(
+    to top,
+    var(--line) 0 1px,
+    transparent 1px 25%
+  );
+}
+#chart button {
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  flex: 1;
+  min-width: 0;
+  max-width: 135px;
+  padding: 0;
+  background: var(--accent);
+  opacity: 0.82;
+}
+#chart button:is(:hover, :focus) {
+  opacity: 1;
+  background: var(--alt);
+}
+#chart button:last-child {
+  background: var(--alt);
+}
+.scroll {
+  overflow: auto;
+  max-height: 380px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  font:
+    14px ui-monospace,
+    monospace;
+  text-align: left;
+}
+td,
+th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  position: sticky;
+  top: 0;
+  color: var(--muted);
+  background: var(--panel);
+}
+#count {
+  padding-top: 14px;
+}
+.guide {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.guide div {
+  min-width: 0;
+}
+.guide p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+pre {
+  overflow: auto;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+}
+footer {
+  padding: 30px 0 60px;
+}
+@media (max-width: 680px) {
+  #cards,
+  .guide {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  #cards div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+  }
+  .panel,
+  .guide {
+    padding: 15px;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .status span {
+    width: 100%;
+  }
+  .intro {
+    padding: 24px 0 12px;
+  }
+  .guide {
+    gap: 20px;
+  }
+  header div {
+    font-size: 17px;
+  }
+}
+
+#labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 12px monospace;
+  color: var(--muted);
+  margin-top: 9px;
+}
+#labels span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#chart button {
+  max-width: none;
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Asset explorer · OrbitAnchorLab</title>
+    <meta
+      name="description"
+      content="Open-source tools for Stellar payment reconciliation, asset controls and market activity."
+    />
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="orbit">
+    <header>
+      <div>
+        <img src="logo.svg" alt="" width="38" height="38" /><strong
+          >OrbitAnchorLab</strong
+        ><a href="https://github.com/OrbitAnchorLab">GitHub ↗</a>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <small>STELLAR / ASSET INTELLIGENCE</small>
+          <h1>Asset explorer</h1>
+        </div>
+        <div class="controls">
+          <select aria-label="Network" id="net">
+            <option>Mainnet</option>
+            <option>Testnet</option></select
+          ><button id="refresh">↻ Refresh</button>
+        </div>
+      </section>
+      <nav aria-label="Reports"></nav>
+      <div class="status">
+        <span role="status" id="status">Connecting to Horizon…</span
+        ><button id="open">Open snapshot</button
+        ><input
+          hidden
+          type="file"
+          id="file"
+          accept=".json,application/json"
+        /><button id="save" disabled>Download JSON ↓</button>
+      </div>
+      <div id="cards"></div>
+      <section class="panel">
+        <div class="bar">
+          <h2 id="chartTitle"></h2>
+          <small id="axis"></small>
+        </div>
+        <div id="chart"></div>
+        <div id="labels"></div>
+      </section>
+      <section class="panel">
+        <div class="bar">
+          <h2 id="tableTitle">Records</h2>
+          <input
+            id="search"
+            type="search"
+            placeholder="Filter rows…"
+            aria-label="Filter rows"
+          />
+        </div>
+        <div class="scroll"><table></table></div>
+        <div id="count"></div>
+      </section>
+      <section class="guide">
+        <div>
+          <small>PYTHON / 3.11+</small>
+          <h2 id="tool"></h2>
+          <p id="detail"></p>
+        </div>
+        <div>
+          <a id="release">Download wheel ↗</a> ·
+          <a id="source">Usage guide ↗</a>
+          <pre></pre>
+        </div>
+      </section>
+      <footer>
+        Read-only Horizon data · One response per refresh · Independent
+        community project
+      </footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
