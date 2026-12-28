@@ -1,0 +1,50 @@
+name: Propose a feature
+description: Describe a Stellar workflow, the improvement and how to test it.
+body:
+  - type: markdown
+    attributes:
+      value: Check open issues first. Use synthetic examples and keep customer data and wallet secrets private.
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs this and why?
+      description: Describe the current behavior and the effect on a user or developer.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed behavior and scope
+      description: Give a small input and expected result. Mention what can wait for a separate change.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes, edge cases and compatibility requirements.
+      placeholder: |
+        - [ ] The example produces the expected output.
+        - [ ] Existing commands keep their default behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Starting points
+      description: Link relevant modules, tests, references or design constraints if known.
+  - type: textarea
+    id: verification
+    attributes:
+      label: How could a reviewer verify the change?
+      description: Suggest a command, regression test or steps to reproduce the scenario.
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Estimated complexity
+      description: Maintainers will review scope and effort before assigning a label.
+      options:
+        - Unsure
+        - Trivial
+        - Medium
+        - High

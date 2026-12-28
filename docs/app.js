@@ -237,7 +237,7 @@ function select(i) {
     detail +
     " Download the JSON and run the installed command for the full report.";
   $("source").href = "https://github.com/" + org + "/" + repo;
-  $("task").href = $("source").href + "/issues/1";
+  $("task").href = $("source").href + "/issues";
   $("contribute").href = $("source").href + "/blob/main/CONTRIBUTING.md";
   $("release").href = $("source").href + "/releases/tag/v0.2.0";
   load();

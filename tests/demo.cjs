@@ -34,7 +34,7 @@ const root = process.argv[2] || "http://127.0.0.1:8080/";
       assert.match(await p.innerText("#status"), /^Synthetic demo/);
       assert.ok(
         (await p.getAttribute("#task", "href")).endsWith(
-          "/" + repo + "/issues/1",
+          "/" + repo + "/issues",
         ),
       );
       if (repo === "payment-net") await p.selectOption("#account", "SHOP");
