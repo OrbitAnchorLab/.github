@@ -319,3 +319,29 @@ footer {
 #chart button {
   max-width: none;
 }
+
+#analysis label {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 14px;
+}
+#analysis input {
+  width: 100px;
+}
+#analysis select {
+  width: min(430px, 100%);
+  text-overflow: ellipsis;
+}
+#summary {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#entries {
+  max-height: 210px;
+}
+#entries:empty {
+  display: none;
+}
+#entries table {
+  margin-top: 10px;
+}

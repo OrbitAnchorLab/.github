@@ -128,12 +128,14 @@ function show(raw, label) {
   document.querySelector("table").replaceChildren(head, element("tbody", ""));
   dataRows = items;
   table();
+  if (index === 0) inspect(rows);
   current = raw;
   $("save").disabled = false;
   $("status").textContent =
     label + (rows ? " · " + rows.length + " records" : "");
 }
 function clear() {
+  $("analysis").hidden = true;
   current = null;
   dataRows = [];
   $("save").disabled = true;
@@ -205,7 +207,9 @@ function select(i) {
     detail +
     " Download the JSON and run the installed command for the full report.";
   $("source").href = "https://github.com/" + org + "/" + repo;
-  $("release").href = $("source").href + "/releases/tag/v0.1.0";
+  $("release").href =
+    $("source").href +
+    (i === 0 ? "/releases/tag/v0.2.0" : "/releases/tag/v0.1.0");
   load();
 }
 tools.forEach(([name], i) => {
@@ -312,3 +316,83 @@ function report(raw, r) {
 }
 
 select(0);
+
+function details(headers, rows) {
+  const container = $("entries");
+  container.replaceChildren();
+  if (!rows.length) return;
+  const grid = element("table", "");
+  for (const [i, row] of [headers, ...rows].entries()) {
+    const tr = element("tr", "");
+    tr.append(...row.map((value) => element(i === 0 ? "th" : "td", value)));
+    grid.append(tr);
+  }
+  container.append(grid);
+}
+
+function inspect(rows) {
+  const accounts = new Set(),
+    seen = new Map(),
+    payments = [];
+  for (const row of rows) {
+    if (row.id != null) {
+      need(typeof row.id === "string" && row.id);
+      const repr = JSON.stringify(row);
+      if (seen.has(row.id)) {
+        need(seen.get(row.id) === repr);
+        continue;
+      }
+      seen.set(row.id, repr);
+    }
+    if (row.type !== "payment") continue;
+    need(typeof row.transaction_successful === "boolean");
+    if (!row.transaction_successful) continue;
+    const [whole, part = ""] = row.amount.split(".");
+    need(/^[0-9]{1,12}(?:\.[0-9]{1,7})?$/.test(row.amount));
+    const amount = BigInt(whole) * 10000000n + BigInt(part.padEnd(7, "0"));
+    need(amount <= 9223372036854775807n);
+    accounts.add(row.from);
+    accounts.add(row.to);
+    payments.push({ row, amount });
+  }
+  const selector = $("account");
+  selector.replaceChildren(
+    new Option("Select an account", ""),
+    ...[...accounts].sort().map((a) => new Option(a, a)),
+  );
+  selector.disabled = !accounts.size;
+  $("analysis").hidden = false;
+  const update = () => {
+    const account = selector.value;
+    const totals = new Map(),
+      entries = [];
+    for (const { row, amount } of payments) {
+      if (!account || !(row.from === account || row.to === account)) continue;
+      const key = asset(row);
+      const delta =
+        (row.to === account ? amount : 0n) -
+        (row.from === account ? amount : 0n);
+      totals.set(key, (totals.get(key) || 0n) + delta);
+      entries.push([
+        delta.toString(),
+        key,
+        row.from === account ? row.to : row.from,
+        row.id ?? "—",
+      ]);
+    }
+    $("summary").textContent = account
+      ? "Net in units of 0.0000001 · " +
+        [...totals].map(([k, v]) => k + " " + v).join(" · ")
+      : accounts.size
+        ? "Choose an account to see signed direct payments within this sample."
+        : "No successful direct payments in this sample.";
+    details(["Delta", "Asset", "Counterparty", "Operation"], entries);
+    document.querySelector("pre").textContent =
+      "stellar-payment-net" +
+      (/^[A-Z0-9]+$/.test(account) ? " --account " + account : "") +
+      " < " +
+      filename;
+  };
+  selector.onchange = update;
+  update();
+}

@@ -24,6 +24,13 @@ const { chromium } = require("playwright");
       await p.waitForFunction(() =>
         document.querySelector("#status").textContent.startsWith("Local"),
       );
+      if (!i) {
+        if ((await p.locator("#account option").count()) > 1) {
+          await p.selectOption("#account", { index: 1 });
+          if (!(await p.locator("#entries td").count()))
+            throw Error("Missing statement");
+        }
+      }
       await p.fill("#search", "xyz-no-match");
       if (!/^0 of/.test(await p.innerText("#count"))) throw Error("search");
       await p.setViewportSize({ width: 375, height: 800 });
