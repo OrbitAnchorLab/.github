@@ -1,0 +1,23 @@
+name: Report a reproducible bug
+description: Share a minimal example of unexpected behavior
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Do not post wallet secrets, private logs or customer information.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the command or dashboard tab, data source and a small synthetic example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Tool version and Python or browser version

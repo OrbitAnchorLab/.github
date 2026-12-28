@@ -26,9 +26,10 @@
           <h1>Asset explorer</h1>
         </div>
         <div class="controls">
-          <select aria-label="Network" id="net">
+          <select aria-label="Data source" id="net">
             <option>Mainnet</option>
-            <option>Testnet</option></select
+            <option>Testnet</option>
+            <option>Demo</option></select
           ><button id="refresh">↻ Refresh</button>
         </div>
       </section>
@@ -43,6 +44,13 @@
           accept=".json,application/json"
         /><button id="save" disabled>Download JSON ↓</button>
       </div>
+      <aside id="walkthrough" hidden>
+        <div>
+          <strong id="lesson"></strong>
+          <p id="tip"></p>
+        </div>
+        <a id="task">Contributor task ↗</a>
+      </aside>
       <div id="cards"></div>
       <section class="panel" id="breakdown" hidden>
         <div class="bar"><h2 id="heading"></h2></div>
@@ -89,12 +97,12 @@
         </div>
         <div>
           <a id="release">Download wheel ↗</a> ·
-          <a id="source">Usage guide ↗</a>
+          <a id="source">Usage guide ↗</a> · <a id="contribute">Contribute ↗</a>
           <pre></pre>
         </div>
       </section>
       <footer>
-        Read-only Horizon data · One response per refresh · Independent
+        Public Horizon data or synthetic demo · Read-only · Independent
         community project
       </footer>
     </main>

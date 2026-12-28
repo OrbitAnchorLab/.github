@@ -356,3 +356,22 @@ footer {
 #setting {
   width: 125px;
 }
+
+#walkthrough:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  margin: 16px 0;
+  border-radius: 8px;
+}
+#walkthrough div {
+  flex: 1 1 350px;
+}
+#walkthrough p {
+  color: var(--muted);
+  margin-top: 4px;
+}

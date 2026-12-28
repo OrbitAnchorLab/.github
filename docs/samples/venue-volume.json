@@ -1,0 +1,33 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "base_amount": "1",
+        "counter_amount": "3",
+        "trade_type": "orderbook",
+        "base_asset_type": "native",
+        "counter_asset_type": "credit_alphanum4",
+        "counter_asset_code": "USD",
+        "counter_asset_issuer": "BANK"
+      },
+      {
+        "base_amount": "6",
+        "counter_amount": "2",
+        "trade_type": "orderbook",
+        "base_asset_type": "credit_alphanum4",
+        "base_asset_code": "USD",
+        "base_asset_issuer": "BANK",
+        "counter_asset_type": "native"
+      },
+      {
+        "base_amount": "3",
+        "counter_amount": "1",
+        "trade_type": "liquidity_pool",
+        "base_asset_type": "credit_alphanum4",
+        "base_asset_code": "USD",
+        "base_asset_issuer": "BANK",
+        "counter_asset_type": "native"
+      }
+    ]
+  }
+}

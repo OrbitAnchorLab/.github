@@ -1,0 +1,36 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "id": "0",
+        "type": "payment",
+        "asset_type": "native",
+        "transaction_successful": true,
+        "from": "BUYER",
+        "to": "SHOP",
+        "amount": "4"
+      },
+      {
+        "id": "1",
+        "type": "payment",
+        "asset_type": "native",
+        "transaction_successful": true,
+        "from": "SHOP",
+        "to": "VENDOR",
+        "amount": "1.5"
+      },
+      {
+        "id": "2",
+        "type": "payment",
+        "asset_type": "native",
+        "transaction_successful": false,
+        "from": "SHOP",
+        "to": "VENDOR",
+        "amount": "8"
+      },
+      {
+        "type": "create_account"
+      }
+    ]
+  }
+}

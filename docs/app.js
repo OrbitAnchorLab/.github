@@ -1,3 +1,17 @@
+const lessons = {
+  "payment-net": [
+    "Reconcile a payment account",
+    "Select SHOP. Two successful payments leave a net credit of 2.5 XLM (25,000,000 units). The failed payment is excluded.",
+  ],
+  "issuer-controls": [
+    "Compare two USD issuers",
+    "BANK has 15 authorized trustlines across EUR and USD. The four USD trustlines at TRUST belong to a different issuer.",
+  ],
+  "venue-volume": [
+    "Reconcile reversed trades",
+    "The two order book fills combine to 9 USD:BANK and 3 XLM. The pool fill remains separate. The table reports integer units of 0.0000001.",
+  ],
+};
 const tools = [
   [
     "Payments",
@@ -139,6 +153,8 @@ function clear() {
   $("analysis").hidden = true;
   $("breakdown").hidden = true;
   $("metrics").replaceChildren();
+  $("walkthrough").hidden = true;
+  document.querySelector("pre").textContent = "";
   current = null;
   dataRows = [];
   $("save").disabled = true;
@@ -152,7 +168,8 @@ async function load(file) {
   const id = ++serial;
   clear();
   const network = $("net").value;
-  const [name, repo, path] = tools[index];
+  const [, repo, path] = tools[index];
+  const demo = !file && network === "Demo";
   $("status").textContent = file
     ? "Reading snapshot…"
     : "Loading " + network + "…";
@@ -170,7 +187,7 @@ async function load(file) {
           (path === "transactions" ? "&include_failed=true" : ""));
     const res =
       file ||
-      (await fetch(url, {
+      (await fetch(demo ? "samples/" + repo + ".json" : url, {
         signal: AbortSignal.timeout(30000),
         cache: "no-store",
       }));
@@ -181,21 +198,31 @@ async function load(file) {
       repo + "-" + (file ? "local" : network.toLowerCase()) + ".snapshot.json";
     document.querySelector("pre").textContent =
       "stellar-" + repo + " < " + filename;
+    if (demo && $("limit")) $("limit").value = 10;
     show(
       raw,
       file
         ? "Local snapshot · network unknown"
-        : network +
+        : demo
+          ? "Synthetic demo"
+          : network +
             " · fetched " +
             new Date().toISOString().slice(11, 19) +
             " UTC",
     );
+    if (demo) {
+      $("walkthrough").hidden = false;
+      $("lesson").textContent = lessons[repo][0];
+      $("tip").textContent = lessons[repo][1];
+    }
   } catch (e) {
     if (id === serial) {
       clear();
       $("status").textContent = file
         ? "Cannot read this snapshot. Check the tab, format and size (32 MiB, 2,000 rows max)."
-        : "Horizon data unavailable. Refresh or open a snapshot.";
+        : demo
+          ? "Demo unavailable. Refresh to retry."
+          : "Horizon unavailable. Choose Demo or open a snapshot.";
     }
   }
 }
@@ -210,15 +237,18 @@ function select(i) {
     detail +
     " Download the JSON and run the installed command for the full report.";
   $("source").href = "https://github.com/" + org + "/" + repo;
+  $("task").href = $("source").href + "/issues/1";
+  $("contribute").href = $("source").href + "/blob/main/CONTRIBUTING.md";
   $("release").href = $("source").href + "/releases/tag/v0.2.0";
   load();
 }
 tools.forEach(([name], i) => {
   const b = element("button", name);
-  b.onclick = () => select(i);
+  b.onclick = () => route(i);
   document.querySelector("nav").append(b);
 });
-$("refresh").onclick = $("net").onchange = () => load();
+$("refresh").onclick = () => load();
+$("net").onchange = () => route(index);
 $("search").oninput = table;
 $("open").onclick = () => $("file").click();
 $("file").onchange = (e) => {
@@ -316,7 +346,21 @@ function report(raw, r) {
   ];
 }
 
-select(0);
+function navigate() {
+  const [, source, repo] =
+    location.hash.match(/^#(demo|mainnet|testnet)\/([a-z-]+)$/) || [];
+  const i = tools.findIndex((t) => t[1] === repo);
+  $("net").value =
+    i < 0 ? "Mainnet" : source[0].toUpperCase() + source.slice(1);
+  select(i < 0 ? 0 : i);
+}
+function route(i) {
+  const hash = "#" + $("net").value.toLowerCase() + "/" + tools[i][1];
+  if (location.hash === hash) navigate();
+  else location.hash = hash;
+}
+window.addEventListener("hashchange", navigate);
+navigate();
 
 function details(headers, rows, container = $("entries")) {
   container.replaceChildren();

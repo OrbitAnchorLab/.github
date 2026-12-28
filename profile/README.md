@@ -8,9 +8,9 @@ Open-source tools for Stellar payment reconciliation, asset controls and market 
 
 ## Tools
 
-- [payment-net](https://github.com/OrbitAnchorLab/payment-net) — Reconcile direct payments by account and asset. [Download preview](https://github.com/OrbitAnchorLab/payment-net/releases/tag/v0.2.0)
-- [issuer-controls](https://github.com/OrbitAnchorLab/issuer-controls) — Inspect authorization flags and trustline counts. [Download preview](https://github.com/OrbitAnchorLab/issuer-controls/releases/tag/v0.2.0)
-- [venue-volume](https://github.com/OrbitAnchorLab/venue-volume) — Compare trading venues by ordered asset pair. [Download preview](https://github.com/OrbitAnchorLab/venue-volume/releases/tag/v0.2.0)
+- [payment-net](https://github.com/OrbitAnchorLab/payment-net) — Reconcile direct payments by account and asset. [Try demo](https://orbitanchorlab.github.io/.github/#demo/payment-net) · [Download preview](https://github.com/OrbitAnchorLab/payment-net/releases/tag/v0.2.0)
+- [issuer-controls](https://github.com/OrbitAnchorLab/issuer-controls) — Inspect authorization flags and trustline counts. [Try demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Download preview](https://github.com/OrbitAnchorLab/issuer-controls/releases/tag/v0.2.0)
+- [venue-volume](https://github.com/OrbitAnchorLab/venue-volume) — Compare trading venues by ordered asset pair. [Try demo](https://orbitanchorlab.github.io/.github/#demo/venue-volume) · [Download preview](https://github.com/OrbitAnchorLab/venue-volume/releases/tag/v0.2.0)
 
 ## Try a workflow
 

@@ -1,0 +1,48 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "asset_code": "USD",
+        "asset_type": "credit_alphanum4",
+        "asset_issuer": "BANK",
+        "accounts": {
+          "authorized": 9
+        },
+        "flags": {
+          "auth_required": true,
+          "auth_revocable": true,
+          "auth_clawback_enabled": false,
+          "auth_immutable": false
+        }
+      },
+      {
+        "asset_code": "EUR",
+        "asset_type": "credit_alphanum4",
+        "asset_issuer": "BANK",
+        "accounts": {
+          "authorized": 6
+        },
+        "flags": {
+          "auth_required": true,
+          "auth_revocable": true,
+          "auth_clawback_enabled": false,
+          "auth_immutable": false
+        }
+      },
+      {
+        "asset_code": "USD",
+        "asset_type": "credit_alphanum4",
+        "asset_issuer": "TRUST",
+        "accounts": {
+          "authorized": 4
+        },
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true,
+          "auth_clawback_enabled": false,
+          "auth_immutable": false
+        }
+      }
+    ]
+  }
+}
