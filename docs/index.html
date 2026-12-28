@@ -44,6 +44,11 @@
         /><button id="save" disabled>Download JSON ↓</button>
       </div>
       <div id="cards"></div>
+      <section class="panel" id="breakdown" hidden>
+        <div class="bar"><h2 id="heading"></h2></div>
+        <p id="note" aria-live="polite"></p>
+        <div class="scroll" id="metrics"></div>
+      </section>
       <section id="analysis" class="panel" hidden>
         <div class="bar">
           <h2>Account statement</h2>
@@ -73,7 +78,7 @@
             aria-label="Filter rows"
           />
         </div>
-        <div class="scroll"><table></table></div>
+        <div class="scroll"><table id="primary"></table></div>
         <div id="count"></div>
       </section>
       <section class="guide">

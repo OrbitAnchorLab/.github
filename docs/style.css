@@ -345,3 +345,14 @@ footer {
 #entries table {
   margin-top: 10px;
 }
+
+#metrics {
+  max-height: 240px;
+  margin-top: 12px;
+}
+#note {
+  color: var(--muted);
+}
+#setting {
+  width: 125px;
+}

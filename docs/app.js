@@ -52,7 +52,7 @@ function group(labels) {
 }
 function table() {
   const q = $("search").value.trim().toLowerCase();
-  const body = document.querySelector("tbody");
+  const body = document.querySelector("#primary tbody");
   if (!body) return;
   const rows = dataRows.filter((row) =>
     row.join(" ").toLowerCase().includes(q),
@@ -125,10 +125,11 @@ function show(raw, label) {
   tr.append(...heads.map((h) => element("th", h)));
   const head = element("thead", "");
   head.append(tr);
-  document.querySelector("table").replaceChildren(head, element("tbody", ""));
+  $("primary").replaceChildren(head, element("tbody", ""));
   dataRows = items;
   table();
   if (index === 0) inspect(rows);
+  else breakdown(raw, items);
   current = raw;
   $("save").disabled = false;
   $("status").textContent =
@@ -136,13 +137,15 @@ function show(raw, label) {
 }
 function clear() {
   $("analysis").hidden = true;
+  $("breakdown").hidden = true;
+  $("metrics").replaceChildren();
   current = null;
   dataRows = [];
   $("save").disabled = true;
   $("search").value = "";
   for (const id of ["cards", "chart", "chartTitle", "axis", "count", "labels"])
     $(id).replaceChildren();
-  document.querySelector("table").replaceChildren();
+  $("primary").replaceChildren();
   $("tableTitle").textContent = tools[index][0];
 }
 async function load(file) {
@@ -207,9 +210,7 @@ function select(i) {
     detail +
     " Download the JSON and run the installed command for the full report.";
   $("source").href = "https://github.com/" + org + "/" + repo;
-  $("release").href =
-    $("source").href +
-    (i === 0 ? "/releases/tag/v0.2.0" : "/releases/tag/v0.1.0");
+  $("release").href = $("source").href + "/releases/tag/v0.2.0";
   load();
 }
 tools.forEach(([name], i) => {
@@ -292,7 +293,7 @@ function report(raw, r) {
       list,
     ];
   }
-  const list = r.map((x) => [
+  const list = uniqueRows(r, "id").map((x) => [
     asset(x, "base_"),
     asset(x, "counter_"),
     field(x.trade_type),
@@ -317,8 +318,7 @@ function report(raw, r) {
 
 select(0);
 
-function details(headers, rows) {
-  const container = $("entries");
+function details(headers, rows, container = $("entries")) {
   container.replaceChildren();
   if (!rows.length) return;
   const grid = element("table", "");
@@ -395,4 +395,100 @@ function inspect(rows) {
   };
   selector.onchange = update;
   update();
+}
+
+function uniqueRows(rows, key) {
+  const seen = new Map();
+  return rows.filter((row) => {
+    const id = row[key];
+    if (id == null) return true;
+    need(typeof id === "string" && id.length);
+    const signature = JSON.stringify(
+      Object.entries(row).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    );
+    if (seen.has(id)) {
+      need(seen.get(id) === signature);
+      return false;
+    }
+    seen.set(id, signature);
+    return true;
+  });
+}
+
+function command(options) {
+  document.querySelector("pre").textContent =
+    "stellar-" +
+    tools[index][1] +
+    (options ? " " + options : "") +
+    " < " +
+    filename;
+}
+
+function quantity(value) {
+  need(/^[0-9]{1,12}(?:\.[0-9]{1,7})?$/.test(value));
+  const [n, f = ""] = value.split(".");
+  const total = BigInt(n) * 10000000n + BigInt(f.padEnd(7, "0"));
+  need(total <= 9223372036854775807n);
+  return total;
+}
+function breakdown(raw, items) {
+  $("breakdown").hidden = false;
+  const groups = new Map();
+  if (index === 1) {
+    $("heading").textContent = "Issuer inventory";
+    for (const row of raw._embedded.records) {
+      const issuer = field(row.asset_issuer),
+        code = field(row.asset_code);
+      const assets = groups.get(issuer) || new Map();
+      const count = whole(row.accounts.authorized);
+      const flags = Object.entries(row.flags);
+      need(flags.every(([, v]) => typeof v === "boolean"));
+      const enabled = flags
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+        .sort();
+      const item = { count, enabled };
+      if (assets.has(code))
+        need(JSON.stringify(assets.get(code)) === JSON.stringify(item));
+      assets.set(code, item);
+      groups.set(issuer, assets);
+    }
+    const rows = [...groups].map(([issuer, assets]) => [
+      issuer,
+      [...assets.keys()].sort().join(", "),
+      [...assets.values()].reduce((n, x) => n + BigInt(x.count), 0n),
+    ]);
+    rows.sort((a, b) => Number(b[2] - a[2]));
+    $("note").textContent =
+      rows.length +
+      " issuers · Trustline totals can include the same holder across assets.";
+    details(["Issuer", "Codes", "Authorized trustlines"], rows, $("metrics"));
+    command("--by-issuer");
+  } else {
+    $("heading").textContent = "Combined trading pairs";
+    for (const [a, b, venue, x, y] of items) {
+      const reverse = a > b;
+      const pair = reverse ? b + "/" + a : a + "/" + b;
+      const venues = groups.get(pair) || new Map();
+      const amounts = venues.get(venue) || [0n, 0n];
+      amounts[0] += quantity(reverse ? y : x);
+      amounts[1] += quantity(reverse ? x : y);
+      venues.set(venue, amounts);
+      groups.set(pair, venues);
+    }
+    const rows = [];
+    for (const [pair, venues] of groups) {
+      for (const [venue, [base, counter]] of venues)
+        rows.push([pair, venue, base, counter]);
+    }
+    $("note").textContent =
+      groups.size +
+      " normalized pairs · Reverse fills combined by identifier. Amounts use units of 0.0000001.";
+    details(
+      ["Base / counter", "Venue", "Base units", "Counter units"],
+      rows,
+      $("metrics"),
+    );
+    command("--merge-reverse");
+  }
 }

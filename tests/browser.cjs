@@ -31,6 +31,13 @@ const { chromium } = require("playwright");
             throw Error("Missing statement");
         }
       }
+      if (i) {
+        if (!(await p.isVisible("#breakdown")) || !(await p.innerText("#note")))
+          throw Error("Missing breakdown");
+        if (await p.isVisible("#setting")) await p.fill("#setting", "2");
+        if (!(await p.innerText("pre")).includes("--"))
+          throw Error("Missing CLI mode");
+      }
       await p.fill("#search", "xyz-no-match");
       if (!/^0 of/.test(await p.innerText("#count"))) throw Error("search");
       await p.setViewportSize({ width: 375, height: 800 });
